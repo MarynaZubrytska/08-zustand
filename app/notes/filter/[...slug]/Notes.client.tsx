@@ -4,12 +4,11 @@ import { useEffect, useState } from "react";
 import { useDebounce } from "use-debounce";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { fetchNotes } from "@/lib/api";
+import Link from "next/link";
 
 import SearchBox from "@/components/SearchBox/SearchBox";
 import Pagination from "@/components/Pagination/Pagination";
 import NoteList from "@/components/NoteList/NoteList";
-import Modal from "@/components/Modal/Modal";
-import NoteForm from "@/components/NoteForm/NoteForm";
 import Loader from "@/components/Loader/Loader";
 import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import EmptyState from "@/components/EmptyState/EmptyState";
@@ -25,7 +24,6 @@ interface NotesClientProps {
 export default function NotesClient({ initialTag }: NotesClientProps) {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [debouncedQuery] = useDebounce(query.trim(), 400);
 
@@ -61,14 +59,9 @@ export default function NotesClient({ initialTag }: NotesClientProps) {
           />
         )}
 
-        <button
-          type="button"
-          className={css.button}
-          aria-haspopup="dialog"
-          onClick={() => setIsModalOpen(true)}
-        >
+        <Link href="/notes/action/create" className={css.button}>
           Create note +
-        </button>
+        </Link>
       </header>
 
       <section className={css.contentArea}>
@@ -82,15 +75,6 @@ export default function NotesClient({ initialTag }: NotesClientProps) {
         {!isFetching && isSuccess && notes.length === 0 && <EmptyState />}
         {notes.length > 0 && <NoteList notes={notes} />}
       </section>
-
-      {isModalOpen && (
-        <Modal onClose={() => setIsModalOpen(false)}>
-          <NoteForm
-            onSuccess={() => setIsModalOpen(false)}
-            onCancel={() => setIsModalOpen(false)}
-          />
-        </Modal>
-      )}
     </div>
   );
 }
