@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { withDehydratedState } from "@/lib/prefetch";
 import { fetchNotes } from "@/lib/api";
 import NotesClient from "./Notes.client";
@@ -12,10 +13,11 @@ export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug?: string[] }>;
-}) {
+}): Promise<Metadata> {
   const { slug } = await params;
   const raw = slug?.[0];
   const tag = !raw || raw === "all" ? "All" : raw;
+
   const url = `https://08-zustand-theta-lake.vercel.app/notes/filter/${raw ?? "all"}`;
   const title = `Notes - ${tag} | NoteHub`;
   const description = `Browse your notes filtered by tag: ${tag}.`;

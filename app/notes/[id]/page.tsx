@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { withDehydratedState } from "@/lib/prefetch";
 import { fetchNoteById } from "@/lib/api";
 import NoteDetailsClient from "./NoteDetails.client";
@@ -8,7 +9,7 @@ export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
-}) {
+}): Promise<Metadata> {
   const { id } = await params;
   try {
     const note = await fetchNoteById(id);
@@ -36,8 +37,21 @@ export async function generateMetadata({
     };
   } catch {
     return {
-      title: `Note details | NoteHub`,
+      title: "Note details | NoteHub",
       description: "Note details.",
+      openGraph: {
+        title: "Note details | NoteHub",
+        description: "Note details.",
+        url: `https://08-zustand-theta-lake.vercel.app/notes/${(await params).id}`,
+        images: [
+          {
+            url: "https://ac.goit.global/fullstack/react/notehub-og-meta.jpg",
+            width: 1200,
+            height: 630,
+            alt: "NoteHub",
+          },
+        ],
+      },
     };
   }
 }
